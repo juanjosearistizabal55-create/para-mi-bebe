@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siempre te elegiré</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #e491a6 0%, #a96f9a 50%, #6d4b7c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+            padding: 20px;
+            transition: background 1s ease;
+        }
+
+        /* PANTALLA DE INICIO FORZADA PARA EL AUDIO */
+        #welcomeSection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #e491a6 0%, #a96f9a 50%, #6d4b7c 100%);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        #welcomeSection.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(1.05);
+        }
+
+        .start-btn {
+            background-color: white;
+            color: #b36376;
+            border: none;
+            padding: 16px 45px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.3rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Primera pantalla: Candado */
+        .page-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 1s ease, transform 1s ease;
+            z-index: 5;
+        }
+
+        .page-section.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: normal;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 40px;
+            max-width: 90%;
+        }
+
+        /* Contenedor del candado */
+        .lock-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 330px;
+        }
+
+        /* Arco */
+        .shackle {
+            width: 180px;
+            height: 170px;
+            border: 20px solid #e0e0e0;
+            border-bottom: none;
+            border-top-left-radius: 100px;
+            border-top-right-radius: 100px;
+            margin-bottom: -30px;
+            z-index: 1;
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: left bottom;
+            box-shadow: inset -3px 3px 5px rgba(0,0,0,0.1);
+        }
+
+        .lock-container.unlocked .shackle {
+            transform: translateY(-45px) rotate(-18deg);
+        }
+
+        /* Cuerpo del candado */
+        .lock-body {
+            width: 100%;
+            height: 310px;
+            background: linear-gradient(145deg, #d48295, #b36376);
+            border-radius: 35px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35), 
+                        inset 2px 2px 6px rgba(255, 255, 255, 0.2);
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .screen {
+            width: 100%;
+            background-color: rgba(0, 0, 0, 0.18);
+            border-radius: 20px;
+            padding: 25px 15px 20px 15px;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .screen::before, .screen::after {
+            content: "♥";
+            position: absolute;
+            color: #923d53;
+            font-size: 1.3rem;
+            opacity: 0.7;
+        }
+        .screen::before { top: 10px; left: 15px; }
+        .screen::after { top: 25px; right: 18px; transform: scale(1.3); }
+
+        .reels-container {
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .reel-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .number-display {
+            background-color: #4a3631;
+            width: 68px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-family: monospace;
+            font-weight: bold;
+            color: #ebd1be;
+            box-shadow: inset 0 0 12px rgba(0,0,0,0.85);
+            border: 1px solid #332421;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        .arrow-btn {
+            background-color: rgba(255, 255, 255, 0.25);
+            border: none;
+            color: white;
+            width: 28px;
+            height: 26px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .arrow-btn:hover { background-color: rgba(255, 255, 255, 0.4); }
+        .arrow-btn:active { transform: scale(0.9); }
+
+        .lock-footer-text {
+            font-style: italic;
+            font-size: 1.05rem;
+            color: #fce4ec;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        /* SECCIÓN 2: Lienzo del corazón */
+        #heartSection {
+            background: #000000;
+            z-index: 1;
+        }
+
+        #heartCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .canvas-ui {
+            position: absolute;
+            bottom: 8%;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease 3.5s, transform 1s ease 3.5s;
+        }
+
+        .canvas-ui.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .action-btn {
+            background-color: #aa6579;
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            box-shadow: 0 5px 15px rgba(170, 101, 121, 0.4);
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .action-btn:hover {
+            background-color: #be758a;
+            transform: scale(1.05);
+        }
+
+        /* SECCIÓN 3: Modal de la carta */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        .overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-modal {
+            background: linear-gradient(135deg, #ffffff 0%, #fff2f5 100%);
+            color: #4a2840;
+            padding: 30px;
+            border-radius: 24px;
+            max-width: 480px;
+            width: 92%;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            transform: scale(0.85);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 1px solid rgba(255, 182, 193, 0.6);
+        }
+
+        .overlay.show .letter-modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(179, 99, 118, 0.2);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 1.6rem;
+            color: #b36376;
+            font-weight: normal;
+        }
+
+        .close-x {
+            background-color: #fce4ec;
+            color: #b36376;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            transition: background 0.2s;
+        }
+
+        .close-x:hover { background-color: #f8bbd0; }
+
+        .photo-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .photo-container img {
+            max-width: 85%;
+            max-height: 280px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            object-fit: cover;
+        }
+
+        .typewriter-box {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            min-height: 60px;
+            color: #5c3a4e;
+            padding: 0 10px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            background-color: #b36376;
+            margin-left: 2px;
+            animation: blink 0.7s infinite;
+        }
+        
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- REPRODUCTOR DE AUDIO DE FONDO -->
+    <audio id="bgMusic" src="cancionpamibb.mp3.mp3" loop></audio>
+
+    <!-- PANTALLA 0: BOTÓN DE INICIO PARA ENTRAR CON MÚSICA -->
+    <div id="welcomeSection">
+        <button class="start-btn" onclick="startEverything()">Abrir Regalo 🎁</button>
+    </div>
+
+    <!-- PANTALLA 1: CANDADO -->
+    <div class="page-section" id="lockSection">
+        <h1>Siempre te elejire a ti por encima de todo</h1>
+
+        <div class="lock-container" id="lockContainer">
+            <div class="shackle"></div>
+            <div class="lock-body">
+                <div class="screen">
+                    <div class="reels-container">
+                        <div class="reel-group">
+                            <div class="number-display" id="slot1">00</div>
+                            <div class="buttons-group">
+                                <button class="arrow-btn" onclick="changeValue(1, 1)">↑</button>
+                                <button class="arrow-btn" onclick="changeValue(1, -1)">↓</button>
+                            </div>
+                        </div>
+                        <div class="reel-group">
+                            <div class="number-display" id="slot2">00</div>
+                            <div class="buttons-group">
+                                <button class="arrow-btn" onclick="changeValue(2, 1)">↑</button>
+                                <button class="arrow-btn" onclick="changeValue(2, -1)">↓</button>
+                            </div>
+                        </div>
+                        <div class="reel-group">
+                            <div class="number-display" id="slot3">00</div>
+                            <div class="buttons-group">
+                                <button class="arrow-btn" onclick="changeValue(3, 1)">↑</button>
+                                <button class="arrow-btn" onclick="changeValue(3, -1)">↓</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="lock-footer-text">
+                    Tienes la llave de mi 💖
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA 2: LIENZO DE CORAZÓN MÁGICO -->
+    <div class="page-section hidden" id="heartSection">
+        <canvas id="heartCanvas"></canvas>
+        <div class="canvas-ui" id="canvasUi">
+            <button class="action-btn" onclick="openLetter()">Ver carta</button>
+        </div>
+    </div>
+
+    <!-- PANTALLA 3: MODAL DE LA CARTA -->
+    <div class="overlay" id="letterOverlay">
+        <div class="letter-modal">
+            <div class="modal-header">
+                <h2>Para el amor de mi vida</h2>
+                <button class="close-x" onclick="closeLetter()">×</button>
+            </div>
+            
+            <div class="photo-container">
+                <img src="foto_nosotros.jpg.jpg" alt="Nosotros" onerror="this.src='foto_nosotros.jpg';">
+            </div>
+
+            <div class="typewriter-box">
+                <span id="textTarget"></span><span class="cursor" id="letterCursor">|</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // COMBINACIÓN REQUERIDA
+        const TARGET_1 = 2;   
+        const TARGET_2 = 8;   
+        const TARGET_3 = 25;  
+
+        let val1 = 0, val2 = 0, val3 = 0;
+
+        // FUNCIÓN QUE ARRANCA LA MÚSICA DESDE EL ENTRAR
+        function startEverything() {
+            const music = document.getElementById('bgMusic');
+            music.play().catch(err => console.log("Error al reproducir:", err));
+            
+            // Oculta el botón de bienvenida y deja ver el candado
+            document.getElementById('welcomeSection').classList.add('hidden');
+        }
+
+        function updateDisplays() {
+            document.getElementById('slot1').innerText = String(val1).padStart(2, '0');
+            document.getElementById('slot2').innerText = String(val2).padStart(2, '0');
+            document.getElementById('slot3').innerText = String(val3).padStart(2, '0');
+        }
+
+        function changeValue(slot, direction) {
+            if (slot === 1) { val1 = (val1 + direction + 32) % 32; } 
+            else if (slot === 2) { val2 = (val2 + direction + 13) % 13; } 
+            else if (slot === 3) { val3 = (val3 + direction + 100) % 100; }
+            updateDisplays();
+            checkCombination();
+        }
+
+        function checkCombination() {
+            if (val1 === TARGET_1 && val2 === TARGET_2 && val3 === TARGET_3) {
+                document.getElementById('lockContainer').classList.add('unlocked');
+                
+                setTimeout(() => {
+                    document.getElementById('lockSection').classList.add('hidden');
+                    document.getElementById('heartSection').classList.remove('hidden');
+                    document.body.style.background = "#000000";
+                    initHeartAnimation();
+                }, 800);
+            }
+        }
+
+        // ==========================================
+        // SISTEMA DE PARTÍCULAS INTERACTIVAS (CANVAS)
+        // ==========================================
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+        let assembleMode = false;
+        let textOpacity = 0; 
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function getHeartPoint(t, scale) {
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+            let thicknessFactor = 1 + (Math.random() - 0.5) * 0.14; 
+            return { x: x * scale * thicknessFactor, y: -y * scale * thicknessFactor };
+        }
+
+        class Particle {
+            constructor(targetX, targetY, color) {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.targetX = targetX;
+                this.targetY = targetY;
+                this.color = color;
+                this.size = Math.random() * 2.2 + 1.5; 
+                this.vx = (Math.random() - 0.5) * 7;
+                this.vy = (Math.random() - 0.5) * 7;
+                this.speedFactor = Math.random() * 0.05 + 0.025;
+                this.alpha = Math.random() * 0.4 + 0.6;
+                this.sparkleSpeed = Math.random() * 0.04 + 0.02;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = this.size * 4;
+                ctx.shadowColor = this.color;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            update() {
+                this.alpha += this.sparkleSpeed;
+                if (this.alpha > 1 || this.alpha < 0.5) this.sparkleSpeed = -this.sparkleSpeed;
+
+                if (!assembleMode) {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                } else {
+                    let dx = this.targetX - this.x;
+                    let dy = this.targetY - this.y;
+                    this.x += dx * this.speedFactor;
+                    this.y += dy * this.speedFactor;
+                }
+            }
+        }
+
+        function initHeartAnimation() {
+            resizeCanvas();
+            particles = [];
+            assembleMode = false;
+            textOpacity = 0;
+
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 - 20;
+            const colors = ['#ff2a54', '#ff6b8b', '#ffb3c6', '#ffd700', '#ffffff', '#ff4d6d'];
+
+            const totalHeartParticles = 1400; 
+            for (let i = 0; i < totalHeartParticles; i++) {
+                let t = (i / totalHeartParticles) * Math.PI * 2;
+                let scale = Math.min(canvas.width / 38, canvas.height / 38);
+                let pt = getHeartPoint(t, scale);
+                let randomColor = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(centerX + pt.x, centerY + pt.y, randomColor));
+            }
+
+            animateParticles();
+
+            setTimeout(() => {
+                assembleMode = true;
+                document.getElementById('canvasUi').classList.add('show');
+            }, 1200);
+        }
+
+        function drawGlowingText() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2 - 10;
+
+            ctx.save();
+            if (assembleMode && textOpacity < 1) {
+                textOpacity += 0.015;
+            }
+            ctx.globalAlpha = textOpacity;
+
+            ctx.font = "bold 46px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.shadowColor = "#ff2a54";
+            ctx.shadowBlur = 20;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText("I LOVE YOU", centerX, centerY);
+
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = "#ffd700";
+            ctx.fillText("I LOVE YOU", centerX, centerY);
+            
+            ctx.restore();
+        }
+
+        function animateParticles() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            drawGlowingText();
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        // ==========================================
+        // SISTEMA DE CARTA / TEXTO MÁGICO AUTOMÁTICO
+        // ==========================================
+        const LETTER_TEXT = "Quise armar este pequeño espacio solo para ti porque me pareció una forma diferente de dejar guardado lo que siento. Me gusta mucho cómo estamos hablando y la forma en que venimos haciendo las cosas. Este tiempo me ha servido muchisimo para pensar las cosas con la cabeza fría, para madurar y para aprender a cuidar lo nuestro como se debe, con tranquilidad, con seguridad y estando firme para ti. Te juro que valoro cada detalle, desde las bobadas de las que nos reímos hasta que te quedas dormida en llamada todas las noches. No solo busco cambiar o mejorar por nosotros, sino porque quiero ser alguien que te dé paz, que te sume y que te haga sonreír siempre. A veces me pongo a pensar en todo lo que hemos pasado y me doy cuenta de que lo que tenemos es muy valioso. Me encanta ver cómo, a pesar de la distancia, logramos estar tan cerca el uno del otro. Gracias por estar aquí conmigo, por no soltarme y por dejarme ser parte de tu vida.";
+        
+        let textIndex = 0;
+        let typingTimeout;
+
+        function openLetter() {
+            document.getElementById('letterOverlay').classList.add('show');
+            document.getElementById('textTarget').innerText = "";
+            textIndex = 0;
+            document.getElementById('letterCursor').style.display = "inline-block";
+            
+            setTimeout(typeText, 400);
+        }
+
+        function typeText() {
+            if (textIndex < LETTER_TEXT.length) {
+                document.getElementById('textTarget').innerText += LETTER_TEXT.charAt(textIndex);
+                textIndex++;
+                // VELOCIDAD DE TIPEO AJUSTADA (38ms por carácter para fluidez perfecta)
+                typingTimeout = setTimeout(typeText, 38);
+            } else {
+                document.getElementById('letterCursor').style.display = "none";
+            }
+        }
+
+        function closeLetter() {
+            document.getElementById('letterOverlay').classList.remove('show');
+            clearTimeout(typingTimeout);
+        }
+
+        updateDisplays();
+    </script>
+</body>
+</html>
